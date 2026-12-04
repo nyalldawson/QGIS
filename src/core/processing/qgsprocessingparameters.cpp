@@ -10309,3 +10309,40 @@ std::unique_ptr<QgsProcessingParameterVectorTileDestination> QgsProcessingParame
 {
   return std::make_unique<QgsProcessingParameterVectorTileDestination>( name, description, definition.isEmpty() ? QVariant() : definition, isOptional );
 }
+
+//
+// QgsProcessingParameterSymbol
+//
+
+QgsProcessingParameterSymbol::QgsProcessingParameterSymbol( const QString &name, const QString &description, Qgis::SymbolType symbolType, const QVariant &defaultValue, bool optional )
+  : QgsProcessingParameterDefinition( name, description, defaultValue, optional )
+  , mSymbolType( symbolType )
+{}
+
+bool QgsProcessingParameterSymbol::checkValueIsAcceptable( const QVariant &input, QgsProcessingContext *context ) const
+{}
+
+QString QgsProcessingParameterSymbol::valueAsPythonString( const QVariant &value, QgsProcessingContext &context ) const
+{}
+
+QString QgsProcessingParameterSymbol::asPythonString( QgsProcessing::PythonOutputType outputType ) const
+{}
+
+QVariantMap QgsProcessingParameterSymbol::toVariantMap() const
+{}
+
+bool QgsProcessingParameterSymbol::fromVariantMap( const QVariantMap &map )
+{}
+
+QString QgsProcessingParameterSymbol::userFriendlyString( const QVariant &value ) const
+{}
+
+Qgis::SymbolType QgsProcessingParameterSymbol::symbolType() const
+{
+  return mSymbolType;
+}
+
+void QgsProcessingParameterSymbol::setSymbolType( Qgis::SymbolType type )
+{
+  mSymbolType = type;
+}
