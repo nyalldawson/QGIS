@@ -79,6 +79,7 @@
 #include "qgssettings.h"
 #include "qgssnapindicator.h"
 #include "qgsspinbox.h"
+#include "qgssymbolbutton.h"
 #include "qgsunittypes.h"
 
 #include <QButtonGroup>
@@ -10301,5 +10302,112 @@ QString QgsProcessingTileExtentMaxZoomWidgetWrapper::modelerExpressionFormatStri
   return tr( "string of the format 'zoom:xmin,ymin,xmax,ymax [crs]', joined by a '::|::' delimiter" );
 }
 
+
+//
+// QgsProcessingSymbolWidgetWrapper
+//
+
+QgsProcessingSymbolWidgetWrapper::QgsProcessingSymbolWidgetWrapper( const QgsProcessingParameterDefinition *parameter, Qgis::ProcessingMode type, QWidget *parent )
+  : QgsAbstractProcessingParameterWidgetWrapper( parameter, type, parent )
+{}
+
+QString QgsProcessingSymbolWidgetWrapper::parameterType() const
+{
+  return QgsProcessingParameterSymbol::typeName();
+}
+
+QgsAbstractProcessingParameterWidgetWrapper *QgsProcessingSymbolWidgetWrapper::createWidgetWrapper( const QgsProcessingParameterDefinition *parameter, Qgis::ProcessingMode type )
+{
+  return new QgsProcessingSymbolWidgetWrapper( parameter, type );
+}
+
+QgsProcessingAbstractParameterDefinitionWidget *QgsProcessingSymbolWidgetWrapper::createParameterDefinitionWidget(
+  QgsProcessingContext &, const QgsProcessingParameterWidgetContext &, const QgsProcessingParameterDefinition *, const QgsProcessingAlgorithm *
+)
+{
+  return nullptr;
+}
+
+QWidget *QgsProcessingSymbolWidgetWrapper::createWidget()
+{
+  switch ( type() )
+  {
+    case Qgis::ProcessingMode::Standard:
+    case Qgis::ProcessingMode::Batch:
+    case Qgis::ProcessingMode::Modeler:
+    {
+      auto param = dynamic_cast<const QgsProcessingParameterSymbol *>( parameterDefinition() );
+      mWidget = new QgsSymbolButton();
+      mWidget->setSymbolType( param->symbolType() );
+
+      if ( widgetContext().mapCanvas() )
+        mWidget->setMapCanvas( widgetContext().mapCanvas() );
+      if ( widgetContext().messageBar() )
+        mWidget->setMessageBar( widgetContext().messageBar() );
+
+      mWidget->registerExpressionContextGenerator( this );
+      mWidget->setToolTip( parameterDefinition()->toolTip() );
+      mWidget->setSizePolicy( QSizePolicy::Preferred, QSizePolicy::Fixed );
+
+      if ( param->flags() & Qgis::ProcessingParameterFlag::Optional )
+        mWidget->setShowNull( true );
+
+      mWidget->setDialogTitle( param->description() );
+
+      connect( mWidget, &QgsSymbolButton::changed, this, [this] { emit widgetValueHasChanged( this ); } );
+
+      return mWidget;
+    }
+  }
+  return nullptr;
+}
+
+void QgsProcessingSymbolWidgetWrapper::setWidgetContext( const QgsProcessingParameterWidgetContext &context )
+{
+  QgsAbstractProcessingParameterWidgetWrapper::setWidgetContext( context );
+  if ( mWidget && context.mapCanvas() && type() != Qgis::ProcessingMode::Modeler )
+    mWidget->setMapCanvas( context.mapCanvas() );
+}
+
+void QgsProcessingSymbolWidgetWrapper::setWidgetValue( const QVariant &value, QgsProcessingContext &context )
+{
+  auto param = dynamic_cast<const QgsProcessingParameterSymbol *>( parameterDefinition() );
+
+  if ( mWidget && param )
+  {
+    std::unique_ptr< QgsSymbol > s = QgsProcessingParameters::parameterAsSymbol( param, value, context );
+    if ( s )
+    {
+      mWidget->setSymbol( s.release() );
+    }
+  }
+}
+
+QVariant QgsProcessingSymbolWidgetWrapper::widgetValue() const
+{
+  if ( mWidget )
+  {
+    QDomDocument doc;
+    QgsReadWriteContext context;
+
+    std::unique_ptr< QgsSymbol > symbol( mWidget->symbol() ? mWidget->symbol()->clone() : nullptr );
+    if ( !symbol )
+      return QVariant();
+
+    QDomElement symbolElem = QgsSymbolLayerUtils::saveSymbol( u"symbol"_s, symbol.get(), doc, context );
+
+    if ( symbolElem.isNull() )
+      return QVariant();
+
+    doc.appendChild( symbolElem );
+    return doc.toString();
+  }
+  return QVariant();
+}
+
+QString QgsProcessingSymbolWidgetWrapper::modelerExpressionFormatString() const
+{
+  return tr( "QGIS symbol encoded as XML" );
+}
 
 ///@endcond PRIVATE

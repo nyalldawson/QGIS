@@ -88,6 +88,7 @@ class QgsGeometryWidget;
 class QTreeWidgetItem;
 class QTreeWidget;
 class QgsMapToolExtent;
+class QgsSymbolButton;
 
 ///@cond PRIVATE
 
@@ -2719,6 +2720,35 @@ class GUI_EXPORT QgsProcessingTileExtentMaxZoomWidgetWrapper : public QgsAbstrac
     QgsProcessingTileExtentMaxZoomParameterPanel *mWidget = nullptr;
     QLineEdit *mFallbackLineEdit = nullptr;
     QWidget *mDialog = nullptr;
+
+    friend class TestProcessingGui;
+};
+
+
+class GUI_EXPORT QgsProcessingSymbolWidgetWrapper : public QgsAbstractProcessingParameterWidgetWrapper, public QgsProcessingParameterWidgetFactoryInterface
+{
+    Q_OBJECT
+  public:
+    QgsProcessingSymbolWidgetWrapper( const QgsProcessingParameterDefinition *parameter = nullptr, Qgis::ProcessingMode type = Qgis::ProcessingMode::Standard, QWidget *parent = nullptr );
+
+    // QgsProcessingParameterWidgetFactoryInterface
+    QString parameterType() const override;
+    QgsAbstractProcessingParameterWidgetWrapper *createWidgetWrapper( const QgsProcessingParameterDefinition *parameter, Qgis::ProcessingMode type ) override;
+    QgsProcessingAbstractParameterDefinitionWidget *createParameterDefinitionWidget(
+      QgsProcessingContext &context, const QgsProcessingParameterWidgetContext &widgetContext, const QgsProcessingParameterDefinition *definition = nullptr, const QgsProcessingAlgorithm *algorithm = nullptr
+    ) override;
+
+    // QgsProcessingParameterWidgetWrapper interface
+    QWidget *createWidget() override;
+    void setWidgetContext( const QgsProcessingParameterWidgetContext &context ) override;
+
+  protected:
+    void setWidgetValue( const QVariant &value, QgsProcessingContext &context ) override;
+    QVariant widgetValue() const override;
+    QString modelerExpressionFormatString() const override;
+
+  private:
+    QgsSymbolButton *mWidget = nullptr;
 
     friend class TestProcessingGui;
 };
