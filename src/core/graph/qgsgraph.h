@@ -322,6 +322,16 @@ class CORE_EXPORT QgsGraph
      */
     bool splitEdge( qsizetype edgeIndex, double fraction, qsizetype &newVertex SIP_OUT, qsizetype &firstNewEdge SIP_OUT, qsizetype &secondNewEdge SIP_OUT, bool splitOpposite = true );
 
+#ifndef SIP_RUN
+    QgsPointXY vertexPoint( qsizetype idx ) const { return mVertexPoints[idx]; }
+    const QgsGraphEdgeIds &incomingEdges( qsizetype idx ) const { return mIncomingEdges[idx]; }
+    const QgsGraphEdgeIds &outgoingEdges( qsizetype idx ) const { return mOutgoingEdges[idx]; }
+    qsizetype edgeFromVertex( qsizetype idx ) const { return mEdgeFrom[idx]; }
+    qsizetype edgeToVertex( qsizetype idx ) const { return mEdgeTo[idx]; }
+    QVector<QVariant> edgeStrategies( qsizetype idx ) const { return mEdgeStrategies[idx]; }
+    QVariant edgeCost( qsizetype idx, int strategyIdx ) const { return mEdgeStrategies[idx].value( strategyIdx ); }
+#endif
+
   private:
 #ifndef SIP_RUN
 
