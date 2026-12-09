@@ -66,10 +66,10 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
     not_begin.erase( it );
 
     // edge index list
-    const QgsGraphEdgeIds &outgoingEdges = source->vertex( curVertex ).outgoingEdges();
+    const QgsGraphEdgeIds outgoingEdges = source->vertex( curVertex ).outgoingEdges();
     for ( const qsizetype edgeId : outgoingEdges )
     {
-      const QgsGraphEdge &arc = source->edge( edgeId );
+      const QgsGraphEdge arc = source->edge( edgeId );
       const double cost = arc.cost( criterionNum ).toDouble() + curCost;
 
       if ( cost < ( *result )[arc.toVertex()] )
@@ -115,7 +115,7 @@ QgsGraph *QgsGraphAnalyzer::shortestTree( const QgsGraph *source, qsizetype star
   {
     if ( tree[i] != -1 )
     {
-      const QgsGraphEdge &arc = source->edge( tree[i] );
+      const QgsGraphEdge arc = source->edge( tree[i] );
 
       treeResult->addEdge( source2result[arc.fromVertex()], source2result[arc.toVertex()], arc.strategies() );
     }
