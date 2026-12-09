@@ -328,8 +328,16 @@ class CORE_EXPORT QgsGraph
     const QgsGraphEdgeIds &outgoingEdges( qsizetype idx ) const { return mOutgoingEdges[idx]; }
     qsizetype edgeFromVertex( qsizetype idx ) const { return mEdgeFrom[idx]; }
     qsizetype edgeToVertex( qsizetype idx ) const { return mEdgeTo[idx]; }
-    QVector<QVariant> edgeStrategies( qsizetype idx ) const { return mEdgeStrategies[idx]; }
-    QVariant edgeCost( qsizetype idx, int strategyIdx ) const { return mEdgeStrategies[idx].value( strategyIdx ); }
+    QVector<QVariant> edgeStrategies( qsizetype idx ) const
+    {
+      QVector<QVariant> res;
+      for ( const QVector<QVariant> &v : mEdgeStrategyValues )
+      {
+        res.append( v[idx] );
+      }
+      return res;
+    }
+    QVariant edgeCost( qsizetype idx, int strategyIdx ) const { return mEdgeStrategyValues[strategyIdx][idx]; }
 #endif
 
   private:
@@ -346,7 +354,7 @@ class CORE_EXPORT QgsGraph
     // edges
     QVector<qsizetype> mEdgeFrom;
     QVector<qsizetype> mEdgeTo;
-    QVector<QVector<QVariant>> mEdgeStrategies;
+    QVector<QVector<QVariant>> mEdgeStrategyValues;
     QVector<uint8_t> mEdgeAlive;
     QVector<qsizetype> mFreeEdges;
     qsizetype mEdgeCount = 0;
