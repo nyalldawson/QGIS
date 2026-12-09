@@ -246,8 +246,6 @@ interpolated for the new remaining line segments.
 .. versionadded:: 4.6
 %End
 
-  protected:
-
 };
 
 /************************************************************************

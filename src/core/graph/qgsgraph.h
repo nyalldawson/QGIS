@@ -322,24 +322,29 @@ class CORE_EXPORT QgsGraph
      */
     bool splitEdge( qsizetype edgeIndex, double fraction, qsizetype &newVertex SIP_OUT, qsizetype &firstNewEdge SIP_OUT, qsizetype &secondNewEdge SIP_OUT, bool splitOpposite = true );
 
-  protected:
+  private:
 #ifndef SIP_RUN
 
-    //! Graph vertices
-    QHash<qsizetype, QgsGraphVertex> mGraphVertices;
+    // Graph vertices
+    QVector<QgsPointXY> mVertexPoints;
+    QVector<QgsGraphEdgeIds> mIncomingEdges;
+    QVector<QgsGraphEdgeIds> mOutgoingEdges;
+    QVector<uint8_t> mVertexAlive;
+    QVector<qsizetype> mFreeVertices;
+    qsizetype mVertexCount = 0;
+
+    // edges
+    QVector<qsizetype> mEdgeFrom;
+    QVector<qsizetype> mEdgeTo;
+    QVector<QVector<QVariant>> mEdgeStrategies;
+    QVector<uint8_t> mEdgeAlive;
+    QVector<qsizetype> mFreeEdges;
+    qsizetype mEdgeCount = 0;
 
     mutable QHash<QgsPointXY, qsizetype> mPointToVertexId;
     mutable bool mPointIndexDirty = true;
 
-    //! Graph edges
-    QHash<qsizetype, QgsGraphEdge> mGraphEdges;
 #endif
-
-  private:
-    void removeVerticesFromEdge( qsizetype edgeIdx, qsizetype fromVertexIdx, qsizetype toVertexIdx );
-
-    qsizetype mNextVertexId = 0;
-    qsizetype mNextEdgeId = 0;
 };
 
 #endif // QGSGRAPH_H
