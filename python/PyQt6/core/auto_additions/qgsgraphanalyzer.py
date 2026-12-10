@@ -2,6 +2,7 @@
 try:
     QgsGraphAnalyzer.dijkstra = staticmethod(QgsGraphAnalyzer.dijkstra)
     QgsGraphAnalyzer.shortestTree = staticmethod(QgsGraphAnalyzer.shortestTree)
+    QgsGraphAnalyzer.weaklyConnectedComponents = staticmethod(QgsGraphAnalyzer.weaklyConnectedComponents)
     QgsGraphAnalyzer.__group__ = ['graph']
 except (NameError, AttributeError):
     pass

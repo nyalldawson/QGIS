@@ -22,6 +22,7 @@
 #include <QVector>
 
 class QgsGraph;
+class QgsFeedback;
 
 /**
  * \ingroup core
@@ -107,6 +108,24 @@ class CORE_EXPORT QgsGraphAnalyzer
      * \param criterionNum index of the optimization strategy
      */
     static std::unique_ptr< QgsGraph > shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum );
+
+    /**
+     * Calculates weakly connected components in a \a graph.
+     *
+     * This method can be used to find disconnected parts of the graph, where it is impossible to travel
+     * between the components.
+     *
+     * \warning This algorithm treats the graph as undirected
+     *
+     * \param graph source graph
+     * \param componentCount will be set to the number of unique weakly connected components
+     * \param feedback optional feedback argument for cancellation
+     *
+     * \returns a vector with elements for every vertex ID in the graph. The values indicate the component ID for the corresponding vertex.
+     *
+     * \since QGIS 4.6
+     */
+    static QVector<qsizetype> weaklyConnectedComponents( const QgsGraph &graph, qsizetype &componentCount SIP_OUT, QgsFeedback *feedback = nullptr );
 };
 
 #endif // QGSGRAPHANALYZER_H

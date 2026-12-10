@@ -18,6 +18,7 @@
 #include <limits>
 #include <vector>
 
+#include "qgsfeedback.h"
 #include "qgsgraph.h"
 #include "qgslogger.h"
 
@@ -169,4 +170,69 @@ std::unique_ptr<QgsGraph> QgsGraphAnalyzer::shortestTree( const QgsGraph *source
   }
 
   return treeResult;
+}
+
+QVector<qsizetype> QgsGraphAnalyzer::weaklyConnectedComponents( const QgsGraph &graph, qsizetype &componentCount, QgsFeedback *feedback )
+{
+  // start with every vertex having -1 component ID
+  QVector<qsizetype> componentIds( graph.vertexIdUpperBound(), -1 );
+  qsizetype *componentIdsData = componentIds.data();
+
+  std::vector<qsizetype> queue;
+  queue.reserve( graph.vertexIdUpperBound() );
+
+  qsizetype currentComponent = 0;
+  for ( qsizetype startVertex = 0; startVertex < graph.vertexIdUpperBound(); ++startVertex )
+  {
+    if ( feedback && feedback->isCanceled() )
+      break;
+
+    if ( !graph.hasVertex( startVertex ) )
+      continue;
+
+    // if we've already assigned a component to this vertex, skip it
+    if ( componentIdsData[startVertex] != -1 )
+      continue;
+
+    // start traveling out from this vertex, following all edges
+    componentIdsData[startVertex] = currentComponent;
+    queue.clear();
+    queue.push_back( startVertex );
+
+    size_t head = 0;
+    while ( head < queue.size() )
+    {
+      if ( feedback && feedback->isCanceled() )
+        break;
+
+      const qsizetype u = queue[head++];
+
+      // travel out from this vertex, adding all the *untravelled* vertices to the queue
+      // and assigning them to the current component
+      for ( const qsizetype edgeId : graph.outgoingEdges( u ) )
+      {
+        const qsizetype v = graph.edgeToVertex( edgeId );
+        if ( componentIdsData[v] == -1 )
+        {
+          componentIdsData[v] = currentComponent;
+          queue.push_back( v );
+        }
+      }
+      for ( const qsizetype edgeId : graph.incomingEdges( u ) )
+      {
+        const qsizetype v = graph.edgeFromVertex( edgeId );
+        if ( componentIdsData[v] == -1 )
+        {
+          componentIdsData[v] = currentComponent;
+          queue.push_back( v );
+        }
+      }
+    }
+
+    ++currentComponent;
+  }
+
+  componentCount = currentComponent;
+
+  return componentIds;
 }

@@ -85,6 +85,29 @@ Returns shortest path tree with root-node in startVertexIdx
 :param startVertexIdx: index of the start vertex
 :param criterionNum: index of the optimization strategy
 %End
+
+    static QVector<qsizetype> weaklyConnectedComponents( const QgsGraph &graph, qsizetype &componentCount /Out/, QgsFeedback *feedback = 0 );
+%Docstring
+Calculates weakly connected components in a ``graph``.
+
+This method can be used to find disconnected parts of the graph, where
+it is impossible to travel between the components.
+
+.. warning::
+
+   This algorithm treats the graph as undirected
+
+:param graph: source graph
+:param feedback: optional feedback argument for cancellation
+
+:return: - a vector with elements for every vertex ID in the graph. The
+           values indicate the component ID for the corresponding
+           vertex.
+         - componentCount: the number of unique weakly connected
+           components
+
+.. versionadded:: 4.6
+%End
 };
 
 /************************************************************************
