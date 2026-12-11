@@ -150,17 +150,16 @@ QVariantMap QgsShortestPathPointToPointAlgorithm::processAlgorithm( const QVaria
     throw QgsProcessingException( QObject::tr( "There is no route from start point to end point." ) );
   }
 
-  QVector<QgsPointXY> route;
-  route.push_front( graph->vertexPoint( idxEnd ) );
   const double cost = costs.at( idxEnd );
+  QVector< QgsGeometry > route;
   while ( idxEnd != idxStart )
   {
+    route.append( graph->edgeGeometry( tree.at( idxEnd ) ) );
     idxEnd = graph->edgeFromVertex( tree.at( idxEnd ) );
-    route.push_front( graph->vertexPoint( idxEnd ) );
   }
 
   feedback->pushInfo( QObject::tr( "Writing results…" ) );
-  const QgsGeometry geom = QgsGeometry::fromPolylineXY( route );
+  const QgsGeometry geom = QgsGeometry::collectGeometry( route );
   QgsFeature feat;
   feat.setFields( fields );
   QgsAttributes attributes;
