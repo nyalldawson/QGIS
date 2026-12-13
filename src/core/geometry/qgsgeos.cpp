@@ -323,11 +323,10 @@ void QgsGeos::prepareGeometry()
   if ( mGeos )
   {
 #if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
-    if ( QgsWkbTypes::isCurvedType(mGeometry->wkbType() ) )
+    if ( QgsWkbTypes::isCurvedType( mGeometry->wkbType() ) )
     {
-      // Segmentize the input until GEOSPrepare_r accepts curves
-      std::unique_ptr< QgsAbstractGeometry > segmentized( mGeometry->segmentize() );
-      mGeosPrepared.reset( GEOSPrepare_r( QgsGeosContext::get(), asGeos( segmentized.release() ).release() ) );
+      // GEOS doesn't support prepared curved geometries
+      return;
     }
     else
     {
