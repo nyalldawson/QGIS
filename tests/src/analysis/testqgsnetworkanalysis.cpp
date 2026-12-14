@@ -152,7 +152,9 @@ std::unique_ptr<QgsVectorLayer> TestQgsNetworkAnalysis::buildNetwork()
 void TestQgsNetworkAnalysis::testBuild()
 {
   std::unique_ptr<QgsVectorLayer> network = buildNetwork();
+  Q_NOWARN_DEPRECATED_PUSH
   auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
+  Q_NOWARN_DEPRECATED_POP
   auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -229,7 +231,8 @@ void TestQgsNetworkAnalysis::testBuildRetainGeometries()
   flist << ff;
   network->dataProvider()->addFeatures( flist );
 
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both, Qgis::GraphDirectorFlags() );
+  QgsVectorLayerDirector::DirectorParameters parameters;
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), parameters );
   auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -506,7 +509,8 @@ void TestQgsNetworkAnalysis::testBuildToleranceRetainGeometries()
   flist << ff;
   network->dataProvider()->addFeatures( flist );
 
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both, Qgis::GraphDirectorFlags() );
+  QgsVectorLayerDirector::DirectorParameters parameters;
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), parameters );
   auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -990,7 +994,9 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
 
+  Q_NOWARN_DEPRECATED_PUSH
   director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both ) );
+  Q_NOWARN_DEPRECATED_POP
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
@@ -1022,7 +1028,9 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   refGeom = QgsGeometry::fromWkt( u"CircularString(0 0, 5 5, 10 0)"_s );
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
+  Q_NOWARN_DEPRECATED_PUSH
   director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both ) );
+  Q_NOWARN_DEPRECATED_POP
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
@@ -1077,7 +1085,9 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   refGeom = QgsGeometry::fromWkt( u"MultiCurve(CircularString(0 0, 2.5 2.5, 5 0), CircularString(5 0, 7.5 -2.5, 10 0))"_s );
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
+  Q_NOWARN_DEPRECATED_PUSH
   director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both ) );
+  Q_NOWARN_DEPRECATED_POP
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
@@ -1116,7 +1126,8 @@ void TestQgsNetworkAnalysis::testCurvedGeometriesRetain()
   ff.setAttributes( QgsAttributes() << 1 );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
 
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both, Qgis::GraphDirectorFlags() );
+  QgsVectorLayerDirector::DirectorParameters parameters;
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), parameters );
   auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -1161,7 +1172,7 @@ void TestQgsNetworkAnalysis::testCurvedGeometriesRetain()
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
 
-  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both, Qgis::GraphDirectorFlags() ) );
+  director.reset( new QgsVectorLayerDirector( network.get(), parameters ) );
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
@@ -1213,7 +1224,7 @@ void TestQgsNetworkAnalysis::testCurvedGeometriesRetain()
   refGeom = QgsGeometry::fromWkt( u"CircularString(0 0, 5 5, 10 0)"_s );
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
-  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both, Qgis::GraphDirectorFlags() ) );
+  director.reset( new QgsVectorLayerDirector( network.get(), parameters ) );
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
@@ -1249,7 +1260,7 @@ void TestQgsNetworkAnalysis::testCurvedGeometriesRetain()
   refGeom = QgsGeometry::fromWkt( u"MultiCurve(CircularString(0 0, 2.5 2.5, 5 0), CircularString(5 0, 7.5 -2.5, 10 0))"_s );
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
-  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both, Qgis::GraphDirectorFlags() ) );
+  director.reset( new QgsVectorLayerDirector( network.get(), parameters ) );
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
